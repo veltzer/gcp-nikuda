@@ -120,13 +120,14 @@ def test_js_strings_exist() -> None:
 
 
 def test_version() -> None:
-    """ GET /app/version reports the deploy stamp and the serving revision. """
+    """ GET /app/version reports the deploy stamp, when the image was built, when the server started and the serving revision. """
     application = webtest.TestApp(main.app)
 
     response = application.get('/app/version')
     assert response.status_int == 200
-    for key in ("deploy_date", "git_describe", "revision"):
+    for key in ("deploy_date", "git_describe", "built_at", "revision"):
         assert key in response.json
+    assert response.json["started_at"].endswith("+00:00")
 
 
 def test_suggest() -> None:

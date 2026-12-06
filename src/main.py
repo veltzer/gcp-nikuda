@@ -4,6 +4,7 @@ Main code of the nikuda website
 
 
 import bisect
+import datetime as dt
 import difflib
 import json
 import os
@@ -29,6 +30,8 @@ if TYPE_CHECKING:
 HERE = os.path.dirname(os.path.abspath(__file__))
 # build_info.json is written next to src/, at the repo (and image) root.
 BUILD_INFO = os.path.join(os.path.dirname(HERE), "build_info.json")
+# build_time is written next to it when the image is built (Dockerfile).
+BUILD_TIME = os.path.join(os.path.dirname(HERE), "build_time")
 
 # Dicta's Nakdan API (doc/nakdan_api.txt) is optional: it is enabled only when
 # both its URL and API key arrive in the environment. Dicta asks that neither
@@ -92,13 +95,20 @@ def load_data() -> None:
 
 
 def load_build_info() -> None:
-    """ Load the deploy stamp written by gcloud_deploy.sh; absent in dev. """
+    """ Load the deploy stamp written by gcloud_deploy.sh and built_at, when the image was built; both absent in dev. """
     try:
         with open(BUILD_INFO, encoding="UTF8") as fp:
             info = json.load(fp)
     except FileNotFoundError:
         info = {"deploy_date": "unknown", "git_describe": "dev"}
+    try:
+        with open(BUILD_TIME, encoding="UTF8") as fp:
+            info["built_at"] = fp.read().strip()
+    except FileNotFoundError:
+        info["built_at"] = "unknown"
     app.config["build_info"] = info
+    # when this server started (UTC)
+    app.config["started_at"] = dt.datetime.now(dt.UTC).isoformat(timespec="seconds")
 
 
 def load_nakdan_config() -> None:
@@ -178,9 +188,11 @@ def favicon() -> Response:
 
 @app.route("/app/version", methods=["GET"])
 def version() -> Response:
+    """ The build serving: deploy_date and git_describe (the deploy stamp), built_at, started_at and revision. """
     info = dict(app.config["build_info"])
     # Cloud Run injects the serving revision name at runtime.
     info["revision"] = os.environ.get("K_REVISION", "local")
+    info["started_at"] = app.config["started_at"]
     return jsonify(info)
 
 
