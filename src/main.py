@@ -164,6 +164,39 @@ load_hosts_config()
 load_nakdimon()
 
 
+# What a page may load and do (the Content-Security-Policy of every HTML page).
+# Everything is the site's own, but the fonts, which are Google Fonts.
+CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; "
+    "style-src 'self' https://fonts.googleapis.com; "
+    "font-src https://fonts.gstatic.com; "
+    "object-src 'none'; "
+    "base-uri 'none'; "
+    "form-action 'self'; "
+    "frame-ancestors 'none'"
+)
+
+
+@app.after_request
+def security_headers(response: Response) -> Response:
+    """
+    Headers every response carries. The CSP goes on HTML pages only: an SVG
+    under /static has its own inline <style>, which the policy would block.
+    A response that already set one of these (a user's file, served
+    sandboxed) keeps its own.
+    """
+    headers = response.headers
+    if response.mimetype == "text/html":
+        headers.setdefault("Content-Security-Policy", CONTENT_SECURITY_POLICY)
+    headers.setdefault("X-Frame-Options", "DENY")
+    headers.setdefault("X-Content-Type-Options", "nosniff")
+    headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    # browsers remember to use https only; said on Cloud Run, never in development
+    if "K_SERVICE" in os.environ:
+        headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    return response
+
+
 # Cloud Run also answers on its run.app hostnames. Send those to the custom
 # domain, path and query kept, so the site has one address. The alias hosts
 # are served as they are. /app/version is exempt, so the deploy stamp of the

@@ -257,6 +257,8 @@ textarea.access_text {
 
 /* Suggestion dropdown */
 #SuggestionBox {
+	/* hidden until there is something to suggest (fade_in in nikuda.js) */
+	display: none;
 	position: absolute;
 	width: 280px;
 	max-height: 300px;

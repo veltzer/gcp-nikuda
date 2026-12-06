@@ -601,6 +601,10 @@ document.addEventListener('DOMContentLoaded', function() {
   MeNaked = document.getElementById('MeNaked');
   Quicky = document.getElementById('Quicky');
   SuggestionBox = document.getElementById('SuggestionBox');
+  // The logo is not to be dragged off the page
+  document.querySelector('.nikuda_label').addEventListener('dragstart', function(event) {
+    event.preventDefault();
+  });
   SuggestionList = document.getElementById('SuggestionList');
   QuickyAns = document.getElementById('QuickyAns');
   Answer = document.getElementById('Answer');
@@ -781,8 +785,8 @@ document.addEventListener('DOMContentLoaded', function() {
       var option = document.getElementById('NakdanMethod');
       option.disabled = false;
       option.hidden = false;
-      document.getElementById('NakdanCredit').style.display = '';
-      document.getElementById('NakdanHelp').style.display = '';
+      document.getElementById('NakdanCredit').hidden = false;
+      document.getElementById('NakdanHelp').hidden = false;
     }
   }, function() {});
 

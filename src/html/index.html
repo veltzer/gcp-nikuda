@@ -83,7 +83,7 @@
 		<script src="/static/js/demo.js" type="text/javascript"></script>
 	</head>
 	<body dir="rtl">
-		<img class="nikuda_label" src="/static/images/nikuda.gif" draggable="false" ondragstart="return false;" alt="נִקֻּדַהּ" />
+		<img class="nikuda_label" src="/static/images/nikuda.gif" draggable="false" alt="נִקֻּדַהּ" />
 		<div class="access">
 			<textarea class="access_text" id="MainText" rows="10" cols="50" disabled="disabled" tabindex="1" placeholder="הכניסו פסקה לניקוד ולחצו על הכפתור שמתחת..."></textarea>
 			<input id="NikudizeButton" type="button" class="access_button" value="נקד פסקה שלמה" title="נקד את כלל המלל בתיבה שמעל" disabled="disabled" tabindex="2"/>
@@ -98,7 +98,7 @@
 			<input class="access_text" id="Quicky" type="text" disabled="disabled" tabindex="3" placeholder="הכניסו מילה בודדת ולחצו על הכפתור שמתחת..."/>
 			<input id="QuickyButton" type="button" class="access_button" value="נקד מילה בודדת" title="נקד את המילה הבודדת בשורה שמעל" disabled="disabled" tabindex="4"/>
 			<div>
-				<div id="SuggestionBox" style="display:none">
+				<div id="SuggestionBox">
 					<ul id="SuggestionList">
 					</ul>
 				</div>
@@ -127,11 +127,11 @@
 			<h1>דַּע נִקֻּדַהּ</h1>
 			<b><em>"הדגמה"</em></b> - סיור מודרך בבועות שמראה צעד אחר צעד איך משתמשים באתר.<br />
 			<b><em>"נקד פסקה שלמה"</em></b> - הכניסו טקסט ולחצו לניקודו. אם מילה נוקדה לא נכון, הקליקו עליה עד לתצורה הנכונה.<br />
-			<b><em>"ניקוד פסקה בעזרת"</em></b> - נקדימון (ברירת המחדל) מנקד לפי ההקשר במשפט; מילון נקדה מנקד כל מילה לבדה.<span id="NakdanHelp" style="display:none"> הנקדן של דיקטה מנקד גם הוא לפי ההקשר, בעזרת השירות של dicta.org.il.</span><br />
+			<b><em>"ניקוד פסקה בעזרת"</em></b> - נקדימון (ברירת המחדל) מנקד לפי ההקשר במשפט; מילון נקדה מנקד כל מילה לבדה.<span id="NakdanHelp" hidden> הנקדן של דיקטה מנקד גם הוא לפי ההקשר, בעזרת השירות של dicta.org.il.</span><br />
 			<b><em>"נקד מילה בודדת"</em></b> - כיתבו מילה ולחצו לקבלת אפשרויות ניקוד. ניתן לנקד מספר מילים מופרדות ברווחים.<br />
 			<b><em>איך נִקֻּדַהּ עובדת?</em></b> זוכרת ניקוד של כל המילים שראתה (תנ"ך, שירי רחל, ביאליק, לקסיקונים ועוד).<br />
 			<b><em>נקדימון:</em></b> מודל ניקוד פתוח, <a href="https://github.com/elazarg/nakdimon" target="_blank" rel="noopener">github.com/elazarg/nakdimon</a>. Elazar Gershuni, Yuval Pinter, <a href="https://aclanthology.org/2022.findings-naacl.75/" target="_blank" rel="noopener">"Restoring Hebrew Diacritics Without a Dictionary"</a>, Findings of NAACL 2022.<br />
-			<span id="NakdanCredit" style="display:none"><b><em>הנקדן של דיקטה:</em></b> ניקוד פסקאות בעזרת <a href="https://dicta.org.il" target="_blank" rel="noopener">dicta.org.il</a>. Avi Shmidman, Shaltiel Shmidman, Moshe Koppel, Yoav Goldberg, <a href="https://www.aclweb.org/anthology/2020.acl-demos.23/" target="_blank" rel="noopener">"Nakdan: Professional Hebrew Diacritizer"</a>, ACL 2020 System Demonstrations, 197-203.<br /></span>
+			<span id="NakdanCredit" hidden><b><em>הנקדן של דיקטה:</em></b> ניקוד פסקאות בעזרת <a href="https://dicta.org.il" target="_blank" rel="noopener">dicta.org.il</a>. Avi Shmidman, Shaltiel Shmidman, Moshe Koppel, Yoav Goldberg, <a href="https://www.aclweb.org/anthology/2020.acl-demos.23/" target="_blank" rel="noopener">"Nakdan: Professional Hebrew Diacritizer"</a>, ACL 2020 System Demonstrations, 197-203.<br /></span>
 			לטענות מענות ובקשות לשיפור ניתן לפנות ל<a href="https://github.com/veltzer/gcp-nikuda/issues">הצעות לשיפור</a>
 		</div>
 		<div class="help" id="MemorialBox">
