@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<rect x="4" y="4" width="56" height="56" rx="12" fill="#5c6bc0"/>
+	<!-- the letter nun, the first of the site's name -->
+	<path d="M28 15h10v27H25" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+	<!-- hiriq, the vowel point under it: the nekuda itself -->
+	<circle cx="31" cy="53" r="3.8" fill="#ff7043"/>
+</svg>

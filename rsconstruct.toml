@@ -82,7 +82,7 @@ src_dirs = ["db", "src/data"]
 [processor.checker.ixmllint]
 # warnings fail too, not only fatal errors
 strict = true
-src_dirs = ["src/static/images"]
+src_dirs = ["src/static"]
 
 # ─── css ─────────────────────────────────────────────────────────────────────
 

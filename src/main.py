@@ -181,10 +181,16 @@ def index() -> Response:
     return send_from_directory("html", "index.html")
 
 
-# Browsers ask for /favicon.ico on their own, whatever the page links.
 @app.route("/favicon.ico", methods=["GET"])
 def favicon() -> Response:
-    return send_from_directory("static/images", "favicon.ico")
+    """
+    The site's icon at the address browsers and other clients ask for without
+    reading a page's <link rel="icon">: the same SVG the pages name, which
+    every current browser takes at this address too. Kept a day.
+    """
+    response = app.send_static_file("favicon.svg")
+    response.headers["Cache-Control"] = "public, max-age=86400"
+    return response
 
 @app.route("/app/version", methods=["GET"])
 def version() -> Response:

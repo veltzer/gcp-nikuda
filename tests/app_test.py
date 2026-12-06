@@ -52,12 +52,14 @@ def test_no_canonical_host() -> None:
 
 
 def test_favicon() -> None:
-    """ GET /favicon.ico serves the icon browsers ask for on their own. """
+    """ GET /favicon.ico serves the SVG icon the page names, for clients that ask without reading the page. """
     application = webtest.TestApp(main.app)
 
+    assert b'<link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />' in application.get('/').body
     response = application.get('/favicon.ico')
-    assert response.status_int == 200
-    assert response.body[:4] == b"\x00\x00\x01\x00"
+    assert response.content_type == "image/svg+xml"
+    assert response.body == application.get('/static/favicon.svg').body
+    assert "max-age=86400" in response.headers["Cache-Control"]
 
 
 def test_social_card() -> None:
