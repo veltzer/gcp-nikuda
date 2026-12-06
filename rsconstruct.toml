@@ -25,6 +25,11 @@ src_dirs = ["src", "tests", "scripts"]
 [processor.checker.pytest]
 src_dirs = ["tests"]
 
+# ─── shell ───────────────────────────────────────────────────────────────────
+
+[processor.checker.ishellcheck]
+src_dirs = ["scripts"]
+
 # ─── lua ─────────────────────────────────────────────────────────────────────
 
 [processor.checker.iluacheck]
