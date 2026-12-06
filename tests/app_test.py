@@ -65,10 +65,10 @@ def test_social_card() -> None:
     application = webtest.TestApp(main.app)
 
     page = application.get('/').text
-    url = "https://nikuda.co.il/static/images/social_card.png"
+    url = "https://nikuda.co.il/static/social-card.png"
     assert f'<meta property="og:image" content="{url}" />' in page
     assert f'<meta name="twitter:image" content="{url}" />' in page
-    response = application.get('/static/images/social_card.png')
+    response = application.get('/static/social-card.png')
     assert response.content_type == "image/png"
     assert response.body[:8] == b"\x89PNG\r\n\x1a\n"
     assert int.from_bytes(response.body[16:20], "big") == 1200

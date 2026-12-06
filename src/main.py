@@ -185,6 +185,11 @@ def index() -> Response:
 def favicon() -> Response:
     return send_from_directory("images", "favicon.ico")
 
+# The card a shared link shows is at the same address on every site of mine.
+@app.route("/static/social-card.png", methods=["GET"])
+def social_card() -> Response:
+    return send_from_directory("images", "social-card.png")
+
 @app.route("/app/version", methods=["GET"])
 def version() -> Response:
     info = dict(app.config["build_info"])
