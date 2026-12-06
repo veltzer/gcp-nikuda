@@ -32,10 +32,10 @@ def test_canonical_host_redirect(monkeypatch: pytest.MonkeyPatch) -> None:
 
     # the run.app hostnames are sent to the custom domain, path and query kept
     response = application.get('/static/css/nikuda.css?x=1', extra_environ=run_app)
-    assert response.status_int == 308
+    assert response.status_int == 302
     assert response.location == "https://nikuda.example/static/css/nikuda.css?x=1"
-    # 308 keeps the method, so the page's POSTs follow too
-    response = application.post_json('/app/suggest', {"Naked": ""}, extra_environ=run_app, status=308)
+    # a POST is sent there too; the page itself is always on the custom domain, and posts to it
+    response = application.post_json('/app/suggest', {"Naked": ""}, extra_environ=run_app, status=302)
     assert response.location == "https://nikuda.example/app/suggest"
     # the custom domain and its alias are served as usual
     for host in ("nikuda.example", "www.nikuda.example"):
