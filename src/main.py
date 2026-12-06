@@ -204,7 +204,7 @@ def security_headers(response: Response) -> Response:
 @app.before_request
 def redirect_to_canonical_host() -> Response | None:
     host = app.config["canonical_host"]
-    if not host or request.host == host or request.host in app.config["alias_hosts"] or request.path == "/app/version":
+    if not host or request.host == host or request.host in app.config["alias_hosts"] or request.path in ("/app/health", "/app/version"):
         return None
     url = urllib.parse.urlsplit(request.url)._replace(scheme="https", netloc=host).geturl()
     return redirect(url, code=308)
@@ -224,6 +224,12 @@ def favicon() -> Response:
     response = app.send_static_file("favicon.svg")
     response.headers["Cache-Control"] = "public, max-age=86400"
     return response
+
+@app.route("/app/health", methods=["GET"])
+def health() -> Response:
+    """ The server is up and answering. """
+    return jsonify({"status": "ok"})
+
 
 @app.route("/app/version", methods=["GET"])
 def version() -> Response:

@@ -25,6 +25,12 @@ src_dirs = ["src", "tests", "scripts"]
 [processor.checker.pytest]
 src_dirs = ["tests"]
 
+# ─── markdown ────────────────────────────────────────────────────────────────
+
+[processor.checker.zspell]
+src_dirs = ["doc"]
+src_files = ["README.md"]
+
 # ─── shell ───────────────────────────────────────────────────────────────────
 
 [processor.checker.ishellcheck]

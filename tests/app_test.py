@@ -69,7 +69,8 @@ def test_social_card() -> None:
     page = application.get('/').text
     url = "https://nikuda.co.il/static/social-card.png"
     assert f'<meta property="og:image" content="{url}" />' in page
-    assert f'<meta name="twitter:image" content="{url}" />' in page
+    # X draws its large card from the og: tags above
+    assert '<meta name="twitter:card" content="summary_large_image" />' in page
     response = application.get('/static/social-card.png')
     assert response.content_type == "image/png"
     assert response.body[:8] == b"\x89PNG\r\n\x1a\n"
@@ -284,3 +285,10 @@ def test_security_headers() -> None:
         assert response.headers["Referrer-Policy"] == "strict-origin-when-cross-origin"
         # https only is said on Cloud Run, never in development
         assert "Strict-Transport-Security" not in response.headers
+
+
+def test_health() -> None:
+    """ GET /app/health says the server is up, on any hostname. """
+    application = webtest.TestApp(main.app)
+
+    assert application.get('/app/health').json == {"status": "ok"}
