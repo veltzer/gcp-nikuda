@@ -71,6 +71,5 @@ Configuration decisions that follow from this
 	the 'extra = ["gunicorn"]' setting in rsconstruct.local.toml adds it,
 	and scanning only src/ keeps test-only imports (webtest) out of the
 	deploy manifest.
-- flask serves only the whitelisted asset directories over /static/
-	(ASSET_DIRS in src/main.py, kept in sync with the app.yaml
-	handlers), so src/main.py and src/data/ are not reachable over HTTP.
+- flask serves only src/static/ over /static/ (its own static folder),
+	so src/main.py and src/data/ are not reachable over HTTP.

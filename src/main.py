@@ -26,10 +26,6 @@ from nakdimon.config import MAIN_MODEL as NAKDIMON_MODEL
 if TYPE_CHECKING:
     from werkzeug.wrappers.response import Response
 
-# The only directories served over /static/. Everything else under src/
-# (main.py, data/) is not reachable over HTTP.
-ASSET_DIRS = {"css", "images", "js"}
-
 HERE = os.path.dirname(os.path.abspath(__file__))
 # build_info.json is written next to src/, at the repo (and image) root.
 BUILD_INFO = os.path.join(os.path.dirname(HERE), "build_info.json")
@@ -62,7 +58,9 @@ MARKS = "\u0591-\u05bd\u05bf\u05c1\u05c2\u05c4\u05c5\u05c7"
 HEBREW_WORD = re.compile(f"[\u05d0-\u05ea][\u05d0-\u05ea{MARKS}]*")
 HEBREW_MARK = re.compile(f"[{MARKS}]")
 
-app = Flask(__name__, static_folder=None)
+# Flask serves src/static/ over /static/. Everything else under src/
+# (main.py, data/, html/) is not reachable over HTTP except by a route here.
+app = Flask(__name__)
 # Compress text replies (HTML, CSS, JS, JSON over 500 bytes) with brotli or
 # gzip, whichever the browser accepts: Cloud Run sends replies as the app
 # gives them, and the page's text assets shrink to about a quarter. Files
@@ -168,13 +166,6 @@ def redirect_to_canonical_host() -> Response | None:
     url = urllib.parse.urlsplit(request.url)._replace(scheme="https", netloc=host).geturl()
     return redirect(url, code=308)
 
-@app.route("/static/<directory>/<path:filename>", methods=["GET"])
-def static_asset(directory: str, filename: str) -> Response:
-    if directory not in ASSET_DIRS:
-        abort(404)
-    return send_from_directory(directory, filename)
-
-
 @app.route("/", methods=["GET"])
 def index() -> Response:
     return send_from_directory("html", "index.html")
@@ -183,12 +174,7 @@ def index() -> Response:
 # Browsers ask for /favicon.ico on their own, whatever the page links.
 @app.route("/favicon.ico", methods=["GET"])
 def favicon() -> Response:
-    return send_from_directory("images", "favicon.ico")
-
-# The card a shared link shows is at the same address on every site of mine.
-@app.route("/static/social-card.png", methods=["GET"])
-def social_card() -> Response:
-    return send_from_directory("images", "social-card.png")
+    return send_from_directory("static/images", "favicon.ico")
 
 @app.route("/app/version", methods=["GET"])
 def version() -> Response:

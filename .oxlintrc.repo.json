@@ -16,23 +16,23 @@
 	"overrides": [
 		{
 			// the guided demo runs after nikuda.js on the same page, and uses what it sets up
-			"files": ["src/js/demo.js"],
+			"files": ["src/static/js/demo.js"],
 			"globals": {
-				// the answer box, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the answer box, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"Answer": "readonly",
-				// the main text box, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the main text box, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"MainText": "readonly",
-				// the vocalize button, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the vocalize button, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"NikudizeButton": "readonly",
-				// the vowel-marks pattern, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the vowel-marks pattern, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"nikudRegExp": "readonly",
-				// the quick-word box, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the quick-word box, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"Quicky": "readonly",
-				// the quick-word answer, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the quick-word answer, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"QuickyAns": "readonly",
-				// the quick-word button, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the quick-word button, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"QuickyButton": "readonly",
-				// the UI-string lookup, defined by src/js/nikuda.js, which index.html loads before demo.js
+				// the UI-string lookup, defined by src/static/js/nikuda.js, which index.html loads before demo.js
 				"S": "readonly"
 			}
 		}

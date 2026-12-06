@@ -494,7 +494,7 @@ textarea.access_text {
 	}
 }
 
-/* Guided demo (src/js/demo.js): a balloon pointing at one control at a time */
+/* Guided demo (src/static/js/demo.js): a balloon pointing at one control at a time */
 .demo-balloon {
 	position: fixed;
 	z-index: 300;
