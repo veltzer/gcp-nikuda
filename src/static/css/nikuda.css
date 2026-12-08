@@ -1,6 +1,6 @@
 /* Material Design Theme for Nikuda */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+Hebrew:wght@300;400;500;700&display=swap');
-@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Noto+Sans+Hebrew:wght@300;400;500;700&display=swap");
+@import url("https://fonts.googleapis.com/icon?family=Material+Icons");
 
 /* Reset & Base */
 *,
@@ -154,7 +154,9 @@ body {
 	border-radius: var(--md-radius);
 	background: var(--md-surface);
 	color: var(--md-on-surface);
-	transition: border-color var(--md-transition), box-shadow var(--md-transition);
+	transition:
+		border-color var(--md-transition),
+		box-shadow var(--md-transition);
 	text-align: right;
 	margin: 0;
 	overflow: hidden;
@@ -195,7 +197,10 @@ textarea.access_text {
 	border-radius: var(--md-radius);
 	cursor: pointer;
 	box-shadow: var(--md-shadow-1);
-	transition: background var(--md-transition), box-shadow var(--md-transition), transform var(--md-transition);
+	transition:
+		background var(--md-transition),
+		box-shadow var(--md-transition),
+		transform var(--md-transition);
 	text-align: center;
 }
 
@@ -337,7 +342,9 @@ textarea.access_text {
 	box-shadow: var(--md-shadow-2);
 	z-index: 200;
 	opacity: 0;
-	transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+	transition:
+		transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+		opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 	pointer-events: none;
 	max-width: 80vw;
 	text-align: center;
@@ -405,7 +412,7 @@ textarea.access_text {
 
 /* Help backdrop */
 .help::before {
-	content: '';
+	content: "";
 	position: fixed;
 	inset: 0;
 	background: var(--md-surface);
@@ -454,7 +461,9 @@ textarea.access_text {
 	font-weight: 500;
 	cursor: pointer;
 	box-shadow: var(--md-shadow-2);
-	transition: background var(--md-transition), box-shadow var(--md-transition);
+	transition:
+		background var(--md-transition),
+		box-shadow var(--md-transition);
 }
 
 .bottom-buttons button:hover {

@@ -113,6 +113,14 @@ src_dirs = ["src/static"]
 src_dirs = ["src/static/css"]
 src_extensions = [".css"]
 
+# every stylesheet is formatted as `biome format` formats it
+[processor.checker.script.biome_format]
+command = "biome"
+args = ["format"]
+src_dirs = ["src/static/css"]
+src_extensions = [".css"]
+dep_inputs = [".biome.jsonc"]
+
 # ─── javascript ──────────────────────────────────────────────────────────────
 
 [processor.checker.oxlint]
