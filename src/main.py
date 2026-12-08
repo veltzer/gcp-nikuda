@@ -2,7 +2,6 @@
 Main code of the nikuda website
 """
 
-
 import bisect
 import datetime as dt
 import difflib
@@ -80,14 +79,15 @@ Compress(app)
 # reply closes it itself instead.
 @app.after_request
 def close_streamed_body(response: Response):
-    """ Keep the close() of a streamed body that flask-compress may replace. """
+    """Keep the close() of a streamed body that flask-compress may replace."""
     body = response.response
     if response.is_streamed and hasattr(body, "close"):
         response.call_on_close(body.close)
     return response
 
+
 def load_data() -> None:
-    """ Load the nikud dictionary once at startup rather than per request. """
+    """Load the nikud dictionary once at startup rather than per request."""
     with open(os.path.join(HERE, "data", "all.json"), encoding="UTF8") as fp:
         d = json.load(fp)
     app.config["dict"] = d
@@ -95,7 +95,7 @@ def load_data() -> None:
 
 
 def load_build_info() -> None:
-    """ Load the deploy stamp written by gcloud_deploy.sh and built_at, when the image was built; both absent in dev. """
+    """Load the deploy stamp written by gcloud_deploy.sh and built_at, when the image was built; both absent in dev."""
     try:
         with open(BUILD_INFO, encoding="UTF8") as fp:
             info = json.load(fp)
@@ -112,7 +112,7 @@ def load_build_info() -> None:
 
 
 def load_nakdan_config() -> None:
-    """ Read the optional Nakdan settings from the environment. """
+    """Read the optional Nakdan settings from the environment."""
     app.config["nakdan_url"] = os.environ.get("NAKDAN_URL")
     app.config["nakdan_api_key"] = os.environ.get("NAKDAN_API_KEY")
     app.config["nakdan_interval"] = float(os.environ.get("NAKDAN_MIN_INTERVAL", "10"))
@@ -120,7 +120,7 @@ def load_nakdan_config() -> None:
 
 
 def load_hosts_config() -> None:
-    """ Read the hostnames the site is served on from the environment. """
+    """Read the hostnames the site is served on from the environment."""
     # The hostname the service is meant to be reached on (gcp_domain in
     # .gcp.conf); empty in dev.
     app.config["canonical_host"] = os.environ.get("CANONICAL_HOST", "")
@@ -138,7 +138,7 @@ def strip_nikud(word: str) -> str:
 
 
 def with_dictionary(word: str, nikudim: list[str]) -> list[str]:
-    """ nikudim followed by the dictionary's other forms of word. """
+    """nikudim followed by the dictionary's other forms of word."""
     result = []
     for raw_form in nikudim + app.config["dict"].get(strip_nikud(word), []):
         # Mark order differs between sources; compare in NFC.
@@ -149,12 +149,11 @@ def with_dictionary(word: str, nikudim: list[str]) -> list[str]:
 
 
 def load_nakdimon() -> None:
-    """ Load the model now rather than on the first request. """
+    """Load the model now rather than on the first request."""
     options = onnxruntime.SessionOptions()
     options.intra_op_num_threads = NAKDIMON_THREADS
     options.inter_op_num_threads = NAKDIMON_THREADS
-    app.config["nakdimon"] = onnxruntime.InferenceSession(
-        str(NAKDIMON_MODEL), options, providers=["CPUExecutionProvider"])
+    app.config["nakdimon"] = onnxruntime.InferenceSession(str(NAKDIMON_MODEL), options, providers=["CPUExecutionProvider"])
 
 
 load_data()
@@ -204,12 +203,18 @@ def security_headers(response: Response) -> Response:
 @app.before_request
 def redirect_to_canonical_host() -> Response | None:
     host = app.config["canonical_host"]
-    if not host or request.host == host or request.host in app.config["alias_hosts"] or request.path in ("/app/health", "/app/version"):
+    if (
+        not host
+        or request.host == host
+        or request.host in app.config["alias_hosts"]
+        or request.path in ("/app/health", "/app/version")
+    ):
         return None
     url = urllib.parse.urlsplit(request.url)._replace(scheme="https", netloc=host).geturl()
     # 302, not a permanent 301/308: browsers cache a permanent redirect indefinitely, so
     # when gcp_domain changes they would keep sending people to the old hostname.
     return redirect(url, code=302)
+
 
 @app.route("/", methods=["GET"])
 def index() -> Response:
@@ -227,15 +232,16 @@ def favicon() -> Response:
     response.headers["Cache-Control"] = "public, max-age=86400"
     return response
 
+
 @app.route("/app/health", methods=["GET"])
 def health() -> Response:
-    """ The server is up and answering. """
+    """The server is up and answering."""
     return jsonify({"status": "ok"})
 
 
 @app.route("/app/version", methods=["GET"])
 def version() -> Response:
-    """ The build serving: deploy_date and git_describe (the deploy stamp), built_at, started_at and revision. """
+    """The build serving: deploy_date and git_describe (the deploy stamp), built_at, started_at and revision."""
     info = dict(app.config["build_info"])
     # Cloud Run injects the serving revision name at runtime.
     info["revision"] = os.environ.get("K_REVISION", "local")
@@ -249,7 +255,7 @@ def features() -> Response:
 
 
 def nakdan_request(text: str):
-    """ Send text to the Nakdan API and return its list of tokens. """
+    """Send text to the Nakdan API and return its list of tokens."""
     params = {
         "task": "nakdan",
         "useTokenization": True,
@@ -277,7 +283,7 @@ def nakdan_request(text: str):
 
 
 def nakdan_option_word(option: Any):
-    """ The vocalized word of one option, without the prefix separator. """
+    """The vocalized word of one option, without the prefix separator."""
     # An option is {"w": ..., "lex": ..., "morph": ...}; without addmorph some
     # API versions send the word alone or as the first item of a list.
     if isinstance(option, dict):
@@ -288,7 +294,7 @@ def nakdan_option_word(option: Any):
 
 
 def nakdan_tokens(tokens: list[dict[str, Any]]):
-    """ Reduce Nakdan tokens to what the page needs: text and options. """
+    """Reduce Nakdan tokens to what the page needs: text and options."""
     result: list[dict[str, Any]] = []
     for token in tokens:
         analysis = token.get("nakdan", token)
@@ -299,11 +305,13 @@ def nakdan_tokens(tokens: list[dict[str, Any]]):
                 if word not in nikudim:
                     nikudim.append(word)
         text = token["str"] if "str" in token else analysis["word"]
-        result.append({
-            "Str": text,
-            "Sep": bool(token.get("sep")),
-            "Nikudim": [] if token.get("sep") else with_dictionary(text, nikudim),
-        })
+        result.append(
+            {
+                "Str": text,
+                "Sep": bool(token.get("sep")),
+                "Nikudim": [] if token.get("sep") else with_dictionary(text, nikudim),
+            }
+        )
     return result
 
 
@@ -327,8 +335,7 @@ def nakdan() -> Response | tuple[Response, int]:
             return jsonify({"RetryAfter": wait}), 429
         try:
             result = nakdan_tokens(nakdan_request(text))
-        except (urllib.error.URLError, TimeoutError, ValueError, KeyError,
-                TypeError, AttributeError) as e:
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, TypeError, AttributeError) as e:
             app.logger.warning("nakdan request failed: %s", e)
             abort(502)
         finally:
@@ -339,17 +346,17 @@ def nakdan() -> Response | tuple[Response, int]:
 
 
 def nakdimon_tokens(text: str):
-    """ Split text into separators and words, each word with Nakdimon's
-    vocalization first, then the dictionary's. """
+    """Split text into separators and words, each word with Nakdimon's
+    vocalization first, then the dictionary's."""
     words = HEBREW_WORD.findall(text)
     naked = [strip_nikud(w) for w in words]
-    vocalized = HEBREW_WORD.findall(nakdimon_predict.predict(
-        strip_nikud(text), model=app.config["nakdimon"], maxlen=NAKDIMON_MAXLEN))
+    vocalized = HEBREW_WORD.findall(
+        nakdimon_predict.predict(strip_nikud(text), model=app.config["nakdimon"], maxlen=NAKDIMON_MAXLEN)
+    )
     # Pair output words with input words by their letters, so a word the
     # model changed or dropped falls back to the dictionary alone.
     choice = {}
-    matcher = difflib.SequenceMatcher(
-        None, naked, [strip_nikud(v) for v in vocalized], autojunk=False)
+    matcher = difflib.SequenceMatcher(None, naked, [strip_nikud(v) for v in vocalized], autojunk=False)
     for block in matcher.get_matching_blocks():
         for k in range(block.size):
             choice[block.a + k] = vocalized[block.b + k]
@@ -358,13 +365,15 @@ def nakdimon_tokens(text: str):
     pos = 0
     for i, match in enumerate(HEBREW_WORD.finditer(text)):
         if match.start() > pos:
-            result.append({"Str": text[pos:match.start()], "Sep": True, "Nikudim": []})
+            result.append({"Str": text[pos : match.start()], "Sep": True, "Nikudim": []})
         nikudim = [choice[i]] if i in choice else []
-        result.append({
-            "Str": match.group(),
-            "Sep": False,
-            "Nikudim": with_dictionary(match.group(), nikudim),
-        })
+        result.append(
+            {
+                "Str": match.group(),
+                "Sep": False,
+                "Nikudim": with_dictionary(match.group(), nikudim),
+            }
+        )
         pos = match.end()
     if pos < len(text):
         result.append({"Str": text[pos:], "Sep": True, "Nikudim": []})
@@ -389,7 +398,7 @@ def suggest() -> Response:
         abort(400)
     p_naked = obj["Naked"]
     pos = bisect.bisect_left(app.config["sorted"], p_naked)
-    raw_results = app.config["sorted"][pos:pos+10]
+    raw_results = app.config["sorted"][pos : pos + 10]
     obj["Nakeds"] = raw_results
     return jsonify(obj)
 
@@ -398,8 +407,8 @@ def suggest() -> Response:
 def naked() -> Response:
     jsonobject = request.get_json(silent=True)
     if not isinstance(jsonobject, list) or not all(
-            isinstance(obj, dict) and isinstance(obj.get("Naked"), str)
-            for obj in jsonobject):
+        isinstance(obj, dict) and isinstance(obj.get("Naked"), str) for obj in jsonobject
+    ):
         abort(400)
     if len(jsonobject) > NAKED_MAX_WORDS:
         abort(413)

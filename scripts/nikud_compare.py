@@ -48,7 +48,7 @@ NAKDIMON_MAXLEN = 80
 
 LETTER = re.compile("[א-ת]")
 # Marks that are scored: the vowels, dagesh/shuruk and the shin/sin dots.
-SCORED_MARKS = {chr(c) for c in range(0x05b0, 0x05bd)} | {"ׁ", "ׂ"}
+SCORED_MARKS = {chr(c) for c in range(0x05B0, 0x05BD)} | {"ׁ", "ׂ"}
 # Marks folded into a scored one first: holam haser for vav and qamatz qatan.
 FOLD_MARKS = {"ֺ": "ֹ", "ׇ": "ָ"}
 FINALS = str.maketrans("ךםןףץ", "כמנפצ")
@@ -64,7 +64,7 @@ def strip_nikud(text: str):
 
 
 def analyze(text: str):
-    """ Hebrew letters of text, each with its scored marks, and word spans. """
+    """Hebrew letters of text, each with its scored marks, and word spans."""
     letters: list[tuple[str, set[str]]] = []
     words = []
     for match in WORD.finditer(text):
@@ -81,13 +81,12 @@ def analyze(text: str):
 
 
 def score(expected: str, actual: str):
-    """ Per-letter correctness of actual against expected, by letter index. """
+    """Per-letter correctness of actual against expected, by letter index."""
     exp_letters, words = analyze(expected)
     act_letters, _ = analyze(actual)
     right = [False] * len(exp_letters)
     # Systems may rewrite spaces or punctuation, so align on the letters.
-    matcher = difflib.SequenceMatcher(
-        None, [c for c, _ in exp_letters], [c for c, _ in act_letters], autojunk=False)
+    matcher = difflib.SequenceMatcher(None, [c for c, _ in exp_letters], [c for c, _ in act_letters], autojunk=False)
     for block in matcher.get_matching_blocks():
         for k in range(block.size):
             i, j = block.a + k, block.b + k
@@ -121,8 +120,8 @@ def load_dictionary():
 
 
 def dictionary_vocalize(text: str, dictionary: dict[str, list[str]], expected: str | None = None) -> str:
-    """ The site's lookup: first option per word. With expected, pick the
-    expected form when it is among the options instead (the oracle). """
+    """The site's lookup: first option per word. With expected, pick the
+    expected form when it is among the options instead (the oracle)."""
     exp_words = iter(WORD.findall(expected)) if expected is not None else None
 
     def replace(match: re.Match[str]):
@@ -139,7 +138,7 @@ def dictionary_vocalize(text: str, dictionary: dict[str, list[str]], expected: s
 
 
 def find_documents(path: str):
-    """ Yield (test set root or None, path of an expected document). """
+    """Yield (test set root or None, path of an expected document)."""
     if os.path.isfile(path):
         yield None, path
         return
@@ -156,7 +155,9 @@ def read(path: str) -> str:
         return unicodedata.normalize("NFC", fp.read())
 
 
-def compare(path: str, dictionary: dict[str, list[str]], saved: dict[str, Any], *, use_nakdimon: bool) -> tuple[dict[str, Tally], list[int]]:
+def compare(
+    path: str, dictionary: dict[str, list[str]], saved: dict[str, Any], *, use_nakdimon: bool
+) -> tuple[dict[str, Tally], list[int]]:
     tallies = {}
     coverage = [0, 0, 0]  # words, words in dictionary, exact form in dictionary
     for root, doc in find_documents(path):
@@ -187,8 +188,9 @@ def compare(path: str, dictionary: dict[str, list[str]], saved: dict[str, Any], 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Compare nikud systems against hand-vocalized text.")
     parser.add_argument("test_sets", nargs="+", help="Nakdimon-style test set dirs, or vocalized .txt files/dirs")
-    parser.add_argument("--saved", nargs="*", default=DEFAULT_SAVED,
-                        help=f"saved system outputs to score (default: {' '.join(DEFAULT_SAVED)})")
+    parser.add_argument(
+        "--saved", nargs="*", default=DEFAULT_SAVED, help=f"saved system outputs to score (default: {' '.join(DEFAULT_SAVED)})"
+    )
     parser.add_argument("--no-nakdimon", action="store_true", help="skip running the Nakdimon model")
     args = parser.parse_args()
 
@@ -198,8 +200,10 @@ def main() -> None:
             sys.exit(f"no such test set: {path}")
         tallies, (words, known, exact) = compare(path, dictionary, args.saved, use_nakdimon=not args.no_nakdimon)
         print(f"== {path}")
-        print(f"{tallies['dictionary'].words} words; in dictionary: {pct(known, words)}, "
-              f"with the expected form: {pct(exact, words)}")
+        print(
+            f"{tallies['dictionary'].words} words; in dictionary: {pct(known, words)}, "
+            f"with the expected form: {pct(exact, words)}"
+        )
         print(f"{'system':<14}{'letters':>9}{'words':>9}")
         for system, tally in sorted(tallies.items(), key=lambda kv: -kv[1].words_right):
             print(tally.row(system))

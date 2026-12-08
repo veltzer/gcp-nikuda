@@ -30,10 +30,12 @@ MAX_CHARS = 30000
 
 
 def read_pass() -> tuple[str, str | None]:
-    """ Return (api key, url) from the pass entry. """
+    """Return (api key, url) from the pass entry."""
     proc = subprocess.run(
         ["pass", "show", PASS_ENTRY],
-        check=False, capture_output=True, text=True,
+        check=False,
+        capture_output=True,
+        text=True,
     )
     if proc.returncode != 0:
         sys.exit(f"cannot read pass entry {PASS_ENTRY}: {proc.stderr.strip()}")
@@ -41,7 +43,7 @@ def read_pass() -> tuple[str, str | None]:
     url = None
     for line in lines[1:]:
         if line.startswith("url:"):
-            url = line[len("url:"):].strip()
+            url = line[len("url:") :].strip()
     return lines[0].strip(), url
 
 
@@ -58,7 +60,7 @@ def get_credentials() -> tuple[str, str]:
 
 
 def nakdan(text: str, key: str, url: str, genre: str):
-    """ Send text to the Nakdan and return its list of tokens. """
+    """Send text to the Nakdan and return its list of tokens."""
     params = {
         "task": "nakdan",
         "useTokenization": True,
@@ -84,7 +86,7 @@ def nakdan(text: str, key: str, url: str, genre: str):
 
 
 def option_word(option: Any):
-    """ The vocalized word of an option, without the prefix separator. """
+    """The vocalized word of an option, without the prefix separator."""
     if isinstance(option, dict):
         option = option["w"]
     elif isinstance(option, list):
